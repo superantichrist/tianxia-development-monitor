@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-11-20T06:37:27+00:00",
+  "generated_utc": "2026-12-14T10:55:31.424847+00:00",
   "count": 1000,
-  "illustrated": 22,
-  "duel_playable": 16,
+  "illustrated": 23,
+  "duel_playable": 17,
   "name_ko_count": 81,
   "scope": "Official RTK14 name-list baseline. No fixed upper cap; additional verified series entries may be appended. This is a production roster, not 1000 playable characters.",
   "references": [
@@ -2176,19 +2176,26 @@
       "reference_index": 114,
       "name_han": "夏侯淵",
       "name_ko": "하후연",
-      "alias": null,
+      "alias": "xiahouyuan",
       "homonym_group_size": 1,
       "identity_review": "reference_name_registered",
-      "literature_classification": "pending_source_review",
+      "literature_classification": "romance_text_attested",
       "era_scope": "three_kingdoms_reference_roster",
-      "roster_status": "planned",
+      "roster_status": "duel_verified",
       "campaign_playable": false,
-      "duel_playable": false,
-      "model_status": "not_created",
-      "illustration_status": "queued",
-      "portrait": null,
-      "art_direction": null,
-      "production_priority": 100
+      "duel_playable": true,
+      "model_status": "verified_free_duel",
+      "illustration_status": "original_generated",
+      "portrait": {
+        "runtime_path": "assets/portraits/duel/xiahouyuan.png",
+        "public_path": "portraits/xiahouyuan.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "d3266b1e9c277416a7df426966579e5a884cf35e6ff18712cdf783e53541b9ad"
+      },
+      "art_direction": "붉은 도포 · 동작대 기마 사격 후 근접전",
+      "production_priority": 32,
+      "romance_chapter": 56
     },
     {
       "id": "rtk14-ref-0115",
@@ -19162,5 +19169,5 @@
       "production_priority": 1000
     }
   ],
-  "gallery_revision": "peicheng"
+  "gallery_revision": "tongque"
 }

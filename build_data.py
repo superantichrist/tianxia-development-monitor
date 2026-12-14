@@ -1041,6 +1041,31 @@ def build(current_gallery=None) -> dict:
         roster_card = next(c for c in cards if c["id"]=="duel_roster_stage1")
         roster_card["summary"] = "16명의 장수를 자유 대전에서 선택할 수 있습니다. 하후돈은 첫 피격을 버틴 뒤 장창을 낮게 모으며 한 번 더 추격합니다."
         roster_card["evidence"] = f"보전·기마전 {proof['matrix']['bouts']}경기. 황충의 선제 사격과 서황의 보전 공격을 받은 뒤 하후돈이 대응한 실제 접촉과 재시작을 검사했습니다."
+        portable = peicheng.get("portable")
+        if portable:
+            receipt = ROOT / portable["tests"]
+            if file_sha256(receipt) != portable["proof_sha256"]:
+                raise ValueError("Portable duel proof differs from its ledger")
+            packaged = json.loads(receipt.read_text(encoding="utf-8"))
+            if packaged["matched_source_outcomes"] != proof["matrix"]["bouts"] or file_sha256(ROOT / packaged["archive"]) != packaged["archive_sha256"]:
+                raise ValueError("Portable build or matchup results changed")
+            roster_card["evidence"] += f" Windows 독립판 ZIP을 별도 폴더에서 실행해 같은 {packaged['matched_source_outcomes']}경기의 승패와 잔여 체력도 대조했습니다."
+    tongque = milestones.get("M05.1", {}).get("tongque_xiahouyuan")
+    if tongque:
+        path = duel_dir / "tongque" / "verified.json"
+        if file_sha256(path) != tongque["proof_sha256"]:
+            raise ValueError("Tongque evidence differs from its ledger")
+        proof = json.loads(path.read_text(encoding="utf-8"))
+        matrix = proof["matrix"]
+        if (proof["controls"]["failures"] or len(proof["controls"]["cases"]) != 8
+                or matrix["officers"] != duel_count or matrix["bouts"] != 2*duel_count*(duel_count-1)
+                or matrix["matched_swaps"]*2 != matrix["bouts"]
+                or file_sha256(ROOT / "artifacts/flow42/audit.json") != proof["audit_sha256"]
+                or file_sha256(ROOT / proof["movie"]["path"]) != proof["movie"]["sha256"]):
+            raise ValueError("Tongque controls, matrix or capture changed")
+        roster_card = next(c for c in cards if c["id"]=="duel_roster_stage1")
+        roster_card["summary"] = f"개발판에서 {duel_count}명을 선택할 수 있습니다. 하후연은 말을 달리며 몸을 돌려 먼저 활을 쏜 뒤 근접전을 이어갑니다."
+        roster_card["evidence"] = f"보전·기마전 {matrix['bouts']}경기가 끝까지 진행됐습니다. 좌우를 바꾼 {matrix['matched_swaps']}쌍의 결과와 하후연 사격 설정 8가지를 확인했습니다. 이전 Windows 배포판은 16명입니다."
     parity = [
         {"area":"캠페인·경제", "domain":"campaign", "current":"8세력·30도시, 세금·식량·민심·건설·계절, 연속 3D 지형", "gap":"전체 지도·시작 연도·세력 콘텐츠, 복잡한 자원·인구 계층", "next":"3D 지형·도시 표현과 전략 콘텐츠 확장", "level":"기반 구현"},
         {"area":"군대·장수", "domain":"campaign", "current":"복수 군대, 모병·보충·행군, 캠페인 장수 26명 데이터, 지도 위 3D 군대·장수·깃발", "gap":"수행 부대, 관계·가족·장비·직위·세밀한 보급", "next":"군대 행군 동작과 지도 상호작용 확장", "level":"기반 구현"},
@@ -1153,7 +1178,7 @@ def validate(data: dict) -> None:
         catalog = data.get("officerCatalog")
         if catalog is not None:
             counts = tuple(catalog.get(k) for k in ("illustrations","models","duelPlayable","referenceEntries"))
-            revisions = {None:(16,4,4,1000),"jinfan":(20,13,13,1000),"fancheng":(21,14,14,1000),"hefei":(21,15,15,1000),"peicheng":(22,16,16,1000)}
+            revisions = {None:(16,4,4,1000),"jinfan":(20,13,13,1000),"fancheng":(21,14,14,1000),"hefei":(21,15,15,1000),"peicheng":(22,16,16,1000),"tongque":(23,17,17,1000)}
             if counts != revisions.get(catalog.get("revision")):
                 raise ValueError("Public catalog must distinguish portraits, models, playable officers and reference IDs in the reviewed release")
     for milestone_id in ("M05", "M05.1"):
